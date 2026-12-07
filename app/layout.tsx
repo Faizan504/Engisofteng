@@ -17,7 +17,19 @@ const asset = (rel: string) => `/${rel}?v=${v(rel)}`;
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   applicationName: 'ENGISOFT Engineering',
-  icons: { icon: [{ url: '/assets/img/favicon.svg', type: 'image/svg+xml' }] },
+  authors: [{ name: 'ENGISOFT Engineering', url: SITE_URL }],
+  creator: 'ENGISOFT Engineering',
+  publisher: 'ENGISOFT Engineering',
+  category: 'Engineering services',
+  formatDetection: { telephone: false, address: false, email: false },
+  icons: { icon: [{ url: '/assets/img/favicon.svg', type: 'image/svg+xml' }], apple: [{ url: '/assets/img/favicon.svg' }] },
+  // Local (geographic) signals: head office in Dubai, UAE (Apricot Tower, Dubai Silicon Oasis)
+  other: { 'geo.region': 'AE-DU', 'geo.placename': 'Dubai', 'content-language': 'en' },
+  // Paste the codes from Google Search Console / Bing Webmaster Tools into .env when going live
+  verification: {
+    google: process.env.GOOGLE_SITE_VERIFICATION || undefined,
+    other: process.env.BING_SITE_VERIFICATION ? { 'msvalidate.01': process.env.BING_SITE_VERIFICATION } : undefined,
+  },
 };
 
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#0B0B0C' };
@@ -32,6 +44,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preload" href="/assets/fonts/Manrope-normal-300-800.woff2" as="font" type="font/woff2" crossOrigin="" />
         <link rel="preload" href="/assets/fonts/InstrumentSerif-italic-400.woff2" as="font" type="font/woff2" crossOrigin="" />
         <link rel="stylesheet" href={asset('assets/css/style.css')} />
+        <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM-readable site summary" />
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
       </head>
       <body suppressHydrationWarning>

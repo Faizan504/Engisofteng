@@ -40,16 +40,41 @@ public/assets css, js (GSAP, Lenis, BIM canvas, main.js), fonts, images, films
 scripts/      extract-content.mjs (rebuilds content/ from the HTML version)
 ```
 
-## SEO (same strategy as the WordPress / HTML versions)
+## SEO and GEO (AI search)
 
 - Unique title, meta description, canonical (https://engisoftengineering.com/...), robots, Open Graph
-  and Twitter tags on every page, through the Next.js Metadata API.
-- JSON-LD on every page (Organization/ProfessionalService, WebSite, Service, CollectionPage,
-  AboutPage, ContactPage, FAQPage, BreadcrumbList, Article, BlogPosting).
-- `/sitemap.xml` (171 URLs) and `/robots.txt`.
+  and Twitter tags (title, description, image) on every page, through the Next.js Metadata API.
+- JSON-LD on every page as one `@graph`: a full Organization profile (address, contact point, areas
+  served, social profiles, `knowsAbout`), WebSite, a WebPage node linking page -> site -> organization
+  (with `dateModified`), plus Service, CollectionPage, AboutPage, ContactPage, FAQPage,
+  BreadcrumbList, Article and BlogPosting from the content files (`lib/seo.ts`).
+- Old WordPress `/wp-content/...` image URLs in the content files are mapped to `/assets/...` at load
+  time (`fixLegacyUrls` in `lib/content.ts`), so structured data and social images never 404.
+- `/llms.txt` (site map for AI assistants) and `/llms-full.txt` (plain text of every page), generated
+  from the content at build time (`lib/llms.ts`).
+- `/robots.txt` explicitly allows search and AI answer-engine crawlers (Googlebot, Bingbot, GPTBot,
+  OAI-SearchBot, ClaudeBot, PerplexityBot, Google-Extended, Applebot ...) and blocks `/api/`.
+- `/sitemap.xml` (171 URLs, lastmod, priority), `/manifest.webmanifest`, `geo.region` / `geo.placename`
+  meta for Dubai, security headers (HSTS, X-Frame-Options, Permissions-Policy).
 - 386 permanent (301) redirects from the old site's URLs in `next.config.ts` (from content/site.json).
-- Trailing-slash URLs, identical to the WordPress site.
-- Custom 404 page (noindex).
+- Trailing-slash URLs, identical to the WordPress site. Custom 404 page (noindex).
+
+### Environment variables (set before `npm run build`)
+
+| Variable | Use |
+|---|---|
+| `SITE_NOINDEX=1` | Staging/preview only: every page `noindex`, robots.txt `Disallow: /`, `X-Robots-Tag` header. **Never set on the live site.** |
+| `GOOGLE_SITE_VERIFICATION` | Google Search Console HTML-tag code |
+| `BING_SITE_VERIFICATION` | Bing Webmaster Tools code |
+
+### Go-live checklist
+
+1. Build on the live server **without** `SITE_NOINDEX`, then open `/robots.txt` and confirm it says `Allow: /`.
+2. Add the site to Google Search Console and Bing Webmaster Tools (set the verification variables,
+   rebuild), then submit `https://engisoftengineering.com/sitemap.xml` in both.
+3. Test a few pages in Google's Rich Results Test and https://validator.schema.org.
+4. Claim/update the Google Business Profile for the Dubai office with the same name, address and phone
+   as the site (Office 608, Apricot Tower, Dubai Silicon Oasis · +971 58 867 2901).
 
 ## Forms
 

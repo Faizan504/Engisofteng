@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import SiteShell from '@/components/SiteShell';
 import { getPage } from './content';
-import { pageMetadata } from './seo';
+import { pageMetadata, enhancedJsonLd } from './seo';
 
 /** Metadata for a route (title, description, canonical, robots, Open Graph, Twitter). */
 export function metadataFor(route: string): Metadata {
@@ -14,5 +14,5 @@ export function metadataFor(route: string): Metadata {
 export function PageFor({ route }: { route: string }) {
   const page = getPage(route);
   if (!page) notFound();
-  return <SiteShell route={route} main={page.main} cta={page.cta} jsonld={page.jsonld} caseStudy={page.caseStudy} />;
+  return <SiteShell route={route} main={page.main} cta={page.cta} jsonld={enhancedJsonLd(page, route)} caseStudy={page.caseStudy} />;
 }
