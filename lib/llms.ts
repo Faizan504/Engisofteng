@@ -19,12 +19,12 @@ const SECTIONS: [string, string][] = [
 ];
 
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", apos: "'", nbsp: ' ', mdash: '—', ndash: '–', rsquo: '’', lsquo: '‘', rdquo: '”', ldquo: '“', hellip: '…', middot: '·', times: '×' };
-const decode = (s: string) =>
+export const decode = (s: string) =>
   s.replace(/&(#x[0-9a-f]+|#\d+|[a-z0-9]+);/gi, (m, e: string) =>
     e[0] === '#' ? String.fromCodePoint(parseInt(e[1].toLowerCase() === 'x' ? e.slice(2) : e.slice(1), e[1].toLowerCase() === 'x' ? 16 : 10)) : (ENTITIES[e.toLowerCase()] ?? m),
   );
 
-const shortTitle = (t: string) => decode(t).replace(/\s*\|\s*ENGISOFT.*$/i, '').trim();
+export const shortTitle = (t: string) => decode(t).replace(/\s*\|\s*ENGISOFT.*$/i, '').trim();
 
 /** Readable Markdown-ish text of a page body: headings, paragraphs, list items; no scripts or SVG. */
 export function htmlToText(html: string): string {

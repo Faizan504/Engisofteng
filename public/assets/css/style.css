@@ -699,3 +699,5 @@ a.model{color:var(--ink);text-decoration:none}a.model .sv-go{margin-top:auto;pad
   .hero-stats b{font-size:22px}
   .hero-stats>div>span{white-space:normal}
 }
+/* width/height attributes only reserve space (aspect ratio); CSS above still sets the displayed size */
+:where(img[width][height]){height:auto}

@@ -22,6 +22,39 @@ export function fixLegacyUrls(text: string): string {
     .replace(/\/wp-content\/uploads\//g, '/assets/uploads/');
 }
 
+/* Intrinsic size of a local JPEG/PNG (read from the file header), cached. Used to give <img> tags
+ * width/height so browsers reserve their space before they load (no layout shift, better Core Web Vitals). */
+const sizeCache = new Map<string, { w: number; h: number } | null>();
+function imageSize(src: string): { w: number; h: number } | null {
+  if (sizeCache.has(src)) return sizeCache.get(src)!;
+  let out: { w: number; h: number } | null = null;
+  try {
+    const b = fs.readFileSync(path.join(process.cwd(), 'public', decodeURI(src.split('?')[0])));
+    if (b[0] === 0x89 && b.toString('ascii', 1, 4) === 'PNG') out = { w: b.readUInt32BE(16), h: b.readUInt32BE(20) };
+    else if (b[0] === 0xff && b[1] === 0xd8) {
+      for (let i = 2; i < b.length - 9; ) {
+        if (b[i] !== 0xff) { i++; continue; }
+        const m = b[i + 1];
+        if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) { out = { h: b.readUInt16BE(i + 5), w: b.readUInt16BE(i + 7) }; break; }
+        i += 2 + b.readUInt16BE(i + 2);
+      }
+    }
+  } catch {
+    out = null;
+  }
+  sizeCache.set(src, out);
+  return out;
+}
+
+/** Add width/height to local <img> tags that have none. */
+export function sizeImages(html: string): string {
+  return html.replace(/<img\b(?![^>]*\swidth=)[^>]*>/g, (tag) => {
+    const src = tag.match(/\ssrc="(\/assets\/[^"]+\.(?:jpe?g|png))"/i)?.[1];
+    const size = src && imageSize(src);
+    return size ? tag.replace(/^<img\b/, `<img width="${size.w}" height="${size.h}"`) : tag;
+  });
+}
+
 export type Page = {
   route: string;
   title: string;
@@ -60,7 +93,9 @@ export const lastmodOf = (route: string) => routes.find((r) => r.route === route
 export function getPage(route: string): Page | null {
   const rel = route === '/' ? 'index' : route.replace(/^\/|\/$/g, '');
   const file = path.join(DIR, 'pages', rel + '.json');
-  return fs.existsSync(file) ? (JSON.parse(fixLegacyUrls(fs.readFileSync(file, 'utf8'))) as Page) : null;
+  if (!fs.existsSync(file)) return null;
+  const page = JSON.parse(fixLegacyUrls(fs.readFileSync(file, 'utf8'))) as Page;
+  return { ...page, main: sizeImages(page.main), cta: sizeImages(page.cta) };
 }
 
 /** Last URL segment of every page directly under a prefix ("/locations/" -> ["uae", "dubai", ...]). */

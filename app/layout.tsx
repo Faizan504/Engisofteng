@@ -22,7 +22,13 @@ export const metadata: Metadata = {
   publisher: 'ENGISOFT Engineering',
   category: 'Engineering services',
   formatDetection: { telephone: false, address: false, email: false },
-  icons: { icon: [{ url: '/assets/img/favicon.svg', type: 'image/svg+xml' }], apple: [{ url: '/assets/img/favicon.svg' }] },
+  icons: {
+    icon: [
+      { url: '/assets/img/favicon.svg', type: 'image/svg+xml' },
+      { url: '/assets/img/icon-48.png', type: 'image/png', sizes: '48x48' },
+    ],
+    apple: [{ url: '/assets/img/apple-touch-icon.png', sizes: '180x180' }],
+  },
   // Local (geographic) signals: head office in Dubai, UAE (Apricot Tower, Dubai Silicon Oasis)
   other: { 'geo.region': 'AE-DU', 'geo.placename': 'Dubai', 'content-language': 'en' },
   // Paste the codes from Google Search Console / Bing Webmaster Tools into .env when going live
